@@ -74,7 +74,6 @@ class PytorchWrapper(ModelWrapper):
         for epoch in range(self.epochs):
             train_results = self.train_epoch(train_dataloader)
             val_results = self.evaluate(val_dataloader)
-            return train_results, val_results
 
 
     def predict(self, dataloader):
