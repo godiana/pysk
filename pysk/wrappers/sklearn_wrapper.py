@@ -1,37 +1,44 @@
-from model_wrapper import ModelWrapper
-from ml_fight.anomaly.oop.wrappers import ModelWrapper
+from sklearn.base import BaseEstimator
+
+from ml_fight.anomaly.oop.wrappers.data import ArrayData
+from ml_fight.anomaly.oop.wrappers.model_wrapper import ModelWrapper
+from ml_fight.anomaly.oop.metrics import SKMetricsCollection
 
 
 class SklearnWrapper(ModelWrapper):
-    def __init__(self, model, metrics):
+    def __init__(self, model: BaseEstimator, metrics: SKMetricsCollection):
         super().__init__(model)
         self.metrics = metrics
+        self.epochs = 1
+        self.train_results = None
 
-    def fit(self, X, y):
-        self.model.fit(X, y)
-        return self # TODO check it
+    def predict(self, data: ArrayData):
+        return self.model.predict(data.X)
+    
+    def evaluate(self, data: ArrayData):
+        pass
 
-    def predict(self, X):
-        return self.model.predict(X)
-        
+    def fit(self, data: ArrayData):
+        self.model.fit(data.X, data.y)
+        self.train_results = self.evaluate(data)
+        return self
 
 # TODO what if i want another threshold than 0.5 in evaluate method?
 
-
 class SklearnClassifierWrapper(SklearnWrapper):
-    def predict_proba(self, X):
+    def predict_proba(self, data: ArrayData):
         if hasattr(self.model, "predict_proba"):
-            return self.model.predict_proba(X)
+            return self.model.predict_proba(data.X)
         else:
             return None
 
-    def evaluate(self, X, y):
-        y_prob = self.predict_proba(X)
-        y_pred = self.predict(X)
-        return self.metrics.compute(y_true=y, y_pred=y_pred, y_prob=y_prob)
+    def evaluate(self, data: ArrayData):
+        y_prob = self.predict_proba(data)
+        y_pred = self.predict(data)
+        return self.metrics.compute(y_true=data.y, y_pred=y_pred, y_prob=y_prob)
 
 
 class SkRegressorWrapper(SklearnWrapper):
-    def evaluate(self, X, y):
-        y_pred = self.predict(X)
-        return self.metrics.compute(y_true=y, y_pred=y_pred, y_prob=None)
+    def evaluate(self, data: ArrayData):
+        y_pred = self.predict(data)
+        return self.metrics.compute(y_true=data.y, y_pred=y_pred, y_prob=None)

@@ -10,18 +10,21 @@ class Data(ABC):
         pass
 
 
-class ArrayData():
-    def __init__(self, X, y):
+class ArrayData(Data):
+    def __init__(self, X, y, subjects = None):
         self.X = X
         self.y = y
+        self.subjects = subjects
 
     def subset(self, indices):
-        return ArrayData(self.X[indices], self.y[indices])
+        subj = None if self.subjects is None else self.subjects[indices]
+        return ArrayData(self.X[indices], self.y[indices], subj)
 
 
-class TorchData():
-    def __init__(self, dataset):
+class TorchData(Data):
+    def __init__(self, dataset, subjects = None):
         self.dataset = dataset
+        self.subjects = subjects
 
     def subset(self, indices):
-        return TorchData(Subset(self.dataset, indices))
+        return TorchData(Subset(self.dataset, indices), self.subjects)
