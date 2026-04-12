@@ -6,14 +6,6 @@ from ml_fight.anomaly.oop.wrappers.data import TorchData
 from ml_fight.anomaly.oop.wrappers.model_wrapper import ModelWrapper
 
 
-# TODO to jednak potrzebuje dataset na wejsciu do PytorchWrapper? 
-# TODO where to create dataloader?
-# TODO should fit method take val_data ?
-
-# TODO problem with my idea, optimizer and metrics (and model ) are not stateless, so using them across models is bad idea
-# TODO make two types of training configs ??
-
-
 class PytorchWrapper(ModelWrapper):
 
     # TODO do i want to create it from config ?

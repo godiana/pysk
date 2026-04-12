@@ -83,9 +83,6 @@ with open("sklearn_training_results.json", "w") as f:
 # Pytorch training
 #################################################################
 
-# TODO what about squeezing data?
-
-
 X_t = torch.as_tensor(X, dtype=torch.float32)
 y_t = torch.as_tensor(y, dtype=torch.float32).unsqueeze(dim=1)
 
