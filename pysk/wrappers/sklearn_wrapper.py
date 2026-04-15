@@ -34,11 +34,10 @@ class SklearnClassifierWrapper(SklearnWrapper):
 
     def evaluate(self, data: ArrayData):
         y_prob = self.predict_proba(data)
-        y_pred = self.predict(data)
-        return self.metrics.compute(y_true=data.y, y_pred=y_pred, y_prob=y_prob)
+        return self.metrics.compute(y_true=data.y, y_model=y_prob)
 
 
 class SkRegressorWrapper(SklearnWrapper):
     def evaluate(self, data: ArrayData):
         y_pred = self.predict(data)
-        return self.metrics.compute(y_true=data.y, y_pred=y_pred, y_prob=None)
+        return self.metrics.compute(y_true=data.y, y_model=y_pred)

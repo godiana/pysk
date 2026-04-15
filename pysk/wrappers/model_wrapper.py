@@ -12,11 +12,14 @@ class ModelWrapper(ABC):
         """
         self.model = model
 
+    @abstractmethod
     def fit(self, data: Data):
         pass
-
+    
+    @abstractmethod
     def predict(self, data: Data):
         pass
 
+    @abstractmethod
     def evaluate(self, data: Data):
         pass

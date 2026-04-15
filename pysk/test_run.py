@@ -20,7 +20,7 @@ from ml_fight.anomaly.oop.wrappers.sklearn_wrapper import SklearnClassifierWrapp
 from ml_fight.anomaly.oop.wrappers.pytorch_wrapper import PytorchBinaryClassifierWrapper
 
 from ml_fight.anomaly.oop.models.nn_models import TinyBinaryClassifier
-from ml_fight.anomaly.oop.metrics import SKMetricsCollection, SKPredMetric, SKBinaryProbMetric
+from ml_fight.anomaly.oop.metrics import SKMetricsCollection, BinaryClassificationMetric
 from ml_fight.anomaly.oop.splitters import LOSOSplitter
 from ml_fight.anomaly.oop.training.training import Training
 from ml_fight.anomaly.oop.utils import get_device
@@ -54,12 +54,12 @@ splitter = LOSOSplitter()
 
 data = ArrayData(X=X, y=y, subjects=subjects)
 
-metrics =SKMetricsCollection([
-    SKPredMetric(accuracy_score),
-    SKPredMetric(precision_score),
-    SKPredMetric(recall_score),
-    SKPredMetric(f1_score),
-    SKBinaryProbMetric(roc_auc_score),
+metrics = SKMetricsCollection([
+    BinaryClassificationMetric(accuracy_score),
+    BinaryClassificationMetric(precision_score),
+    BinaryClassificationMetric(recall_score),
+    BinaryClassificationMetric(f1_score),
+    BinaryClassificationMetric(roc_auc_score),
 ])
 
 pipe = imblearn.pipeline.Pipeline([
