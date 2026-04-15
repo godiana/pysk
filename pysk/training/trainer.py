@@ -1,13 +1,10 @@
-from typing import Any
-
-
 from ml_fight.anomaly.oop.splitters import Splitter
 from ml_fight.anomaly.oop.wrappers.data import Data
 from ml_fight.anomaly.oop.wrappers.model_wrapper import ModelWrapper
 
 
-class Training():
-    def __init__(self, splitter: Splitter, model_wrapper: ModelWrapper) -> None:
+class Trainer():
+    def __init__(self, splitter: Splitter, model_wrapper: ModelWrapper, logger=None) -> None:
         self.splitter = splitter
         self.model_wrapper = model_wrapper
 

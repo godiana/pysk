@@ -22,7 +22,7 @@ from ml_fight.anomaly.oop.wrappers.pytorch_wrapper import PytorchBinaryClassifie
 from ml_fight.anomaly.oop.models.nn_models import TinyBinaryClassifier
 from ml_fight.anomaly.oop.metrics import SKMetricsCollection, BinaryClassificationMetric
 from ml_fight.anomaly.oop.splitters import LOSOSplitter
-from ml_fight.anomaly.oop.training.training import Training
+from ml_fight.anomaly.oop.training.experiment import Experiment
 from ml_fight.anomaly.oop.utils import get_device
 
 # TODO check it !!!
@@ -69,8 +69,9 @@ pipe = imblearn.pipeline.Pipeline([
 ])
 
 model_wrapper = SklearnClassifierWrapper(model=pipe, metrics=metrics)
-training = Training(splitter=splitter, model_wrapper=model_wrapper)
-results = training.run(data)
+
+exp = Experiment(data=data, splitter=splitter, model_wrapper=model_wrapper)
+results = exp.run()
 
 with open("sklearn_training_results.json", "w") as f:
     json.dump(results, f, indent=2)
@@ -89,7 +90,6 @@ y_t = torch.as_tensor(y, dtype=torch.float32).unsqueeze(dim=1)
 dataset = TensorDataset(X_t, y_t)
 data = TorchData(dataset=dataset, subjects=subjects)
 
-
 task="binary"
 metrics = MetricCollection(
     {
@@ -99,7 +99,6 @@ metrics = MetricCollection(
         "Accuracy": Accuracy(task=task), 
         "AUROC": AUROC(task=task)
     })
-
 
 model = TinyBinaryClassifier(input_dim = X.shape[1])
 model_wrapper = PytorchBinaryClassifierWrapper(
@@ -112,8 +111,8 @@ model_wrapper = PytorchBinaryClassifierWrapper(
     batch_size = 64,
 )
 
-training = Training(splitter=splitter, model_wrapper=model_wrapper)
-results = training.run(data)
+exp = Experiment(data=data, splitter=splitter, model_wrapper=model_wrapper)
+results = exp.run()
 
 with open("torch_training_results.json", "w") as f:
     json.dump(results, f, indent=2, default=_json_default)
