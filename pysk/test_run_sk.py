@@ -1,0 +1,62 @@
+import numpy as np
+import json
+
+from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, roc_auc_score, roc_curve
+from sklearn.datasets import make_classification
+from sklearn.preprocessing import StandardScaler
+from sklearn.ensemble import RandomForestClassifier
+from imblearn.over_sampling import RandomOverSampler
+import imblearn.pipeline
+
+from ml_fight.anomaly.oop.wrappers.data import ArrayData
+from ml_fight.anomaly.oop.wrappers.sklearn_wrapper import SklearnClassifierWrapper
+from ml_fight.anomaly.oop.metrics import SKMetricsCollection, BinaryClassificationMetric
+from ml_fight.anomaly.oop.splitters import LOSOSplitter
+from ml_fight.anomaly.oop.training.experiment import Experiment
+
+
+#################################################################
+# Data and splitter
+#################################################################
+
+X, y = make_classification(
+    n_classes=2,
+    n_samples=5000,
+    random_state=42,
+)
+subjects = np.random.randint(1, 11, size=5000)
+
+splitter = LOSOSplitter()
+
+
+
+#################################################################
+# Sklearn training
+#################################################################
+
+data = ArrayData(X=X, y=y, subjects=subjects)
+
+metrics = SKMetricsCollection([
+    BinaryClassificationMetric(accuracy_score),
+    BinaryClassificationMetric(precision_score),
+    BinaryClassificationMetric(recall_score),
+    BinaryClassificationMetric(f1_score),
+    BinaryClassificationMetric(roc_auc_score),
+])
+
+pipe = imblearn.pipeline.Pipeline([
+    ("scaler", StandardScaler()),
+    ("sampler", RandomOverSampler()),
+    ("model", RandomForestClassifier())
+])
+
+model_wrapper = SklearnClassifierWrapper(model=pipe, metrics=metrics)
+
+exp = Experiment(data=data, splitter=splitter, model_wrapper=model_wrapper)
+results = exp.run()
+
+with open("sklearn_training_results.json", "w") as f:
+    json.dump(results, f, indent=2)
+
+# TODO average results
+
