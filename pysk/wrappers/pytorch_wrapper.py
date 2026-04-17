@@ -20,15 +20,52 @@ class PytorchWrapper(ModelWrapper):
         self.log_interval = log_interval
         self.train_results = None
 
+        # For tracking loss during training
+        self.cumulative_loss = 0
+        self.processed_samples = 0
+
         # move to device
         self.model.to(self.device)
         self.metrics.to(self.device)
 
+    def _before_epoch(self):
+        # at the beginning of each epoch
+        # 1. set the module in training mode
+        self.model.train()     
+        # 2.  reset metrics, loss and number of processed samples
+        self.metrics.reset()   
+        self.cumulative_loss = 0
+        self.processed_samples = 0
     
+
+    def _train_batch(self, batch):
+        X, y = batch
+        X, y = X.to(self.device), y.to(self.device)
+
+        self.optimizer.zero_grad()
+        pred = self.model(X)
+        loss = self.loss_fn(pred, y)
+        loss.backward()
+        batch_loss = loss.item()
+        self.optimizer.step()
+        
+        self.metrics.update(pred, y)
+        self.cumulative_loss += batch_loss * len(X)
+        self.processed_samples += len(X)
+
+        return batch_loss
+
+
+    def _epoch_results(self):
+        loss = self.cumulative_loss/self.processed_samples,
+        metrics = self.metrics.compute()
+        return {"loss": loss, "metrics": metrics}
+         
+
+    
+    # TODO refactor fit to use _before_epoch, _train_batch, _epoch_results
     def fit(self, data: TorchData):
 
-        # TODO where to create dataloader ???
-        # TODO what if i want to set more stuff like shuffle and so on
         dataloader = DataLoader(
             data.dataset, batch_size=self.batch_size, shuffle=True
         )
@@ -76,9 +113,10 @@ class PytorchWrapper(ModelWrapper):
                 loss = self.loss_fn(pred, y)
                 cumulative_loss += loss.item()
                 self.metrics.update(pred, y)
-        logger.info(f"test avg loss: {cumulative_loss/len(dataloader):>7f}")
 
-        return self.metrics.compute()
+        loss = cumulative_loss/len(dataloader)
+        metrics = self.metrics.compute()
+        return {"loss": loss, "metrics": metrics}
 
 
     def predict(self, data: TorchData):
