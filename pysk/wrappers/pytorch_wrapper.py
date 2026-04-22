@@ -9,7 +9,7 @@ from ml_fight.anomaly.oop.wrappers.model_wrapper import ModelWrapper
 class PytorchWrapper(ModelWrapper):
 
     # TODO do i want to create it from config ?
-    def __init__(self, model, optimizer, loss_fn, device, metrics, epochs, batch_size, log_interval=None):
+    def __init__(self, model, optimizer, loss_fn, device, metrics, epochs, batch_size):
         super().__init__(model)
         self.optimizer = optimizer
         self.loss_fn = loss_fn
@@ -17,8 +17,16 @@ class PytorchWrapper(ModelWrapper):
         self.metrics = metrics # torch metrics collection
         self.epochs = epochs
         self.batch_size = batch_size
-        self.log_interval = log_interval
-        self.train_results = None
+
+        # TODO this is only for logger testing purposes, change it , add model hyperparameters
+        self.config = {
+            "model": self.model.__class__.__name__,
+            "epochs": self.epochs,
+            "batch_size": self.batch_size,
+            "optimizer": self.optimizer.__class__.__name__,
+            "loss_fn": self.loss_fn.__class__.__name__,
+            "lr": self.optimizer.param_groups[0]["lr"],
+            }
 
         # For tracking loss during training
         self.cumulative_loss = 0
@@ -57,44 +65,31 @@ class PytorchWrapper(ModelWrapper):
 
 
     def _epoch_results(self):
-        loss = self.cumulative_loss/self.processed_samples,
+        loss = self.cumulative_loss/self.processed_samples
         metrics = self.metrics.compute()
         return {"loss": loss, "metrics": metrics}
          
 
-    
-    # TODO refactor fit to use _before_epoch, _train_batch, _epoch_results
-    def fit(self, data: TorchData):
+    def fit(self, data: TorchData, log_interval: int | None = None):
 
         dataloader = DataLoader(
             data.dataset, batch_size=self.batch_size, shuffle=True
         )
- 
-        self.model.train()     # set the module in training mode.
-        self.metrics.reset()   # reset metrics at the beginning of the epoch
 
-        cumulative_loss = 0
-        processed_samples = 0
-
+        # TODO co z logowaniem tutaj?
+        self._before_epoch()
         for batch_idx, (X, y) in enumerate(dataloader):
             X, y = X.to(self.device), y.to(self.device)   # move current batch data to device
-            
-            self.optimizer.zero_grad()    # reset the gradients
-            pred = self.model(X)     # make prediction using model - forward pass
-            loss = self.loss_fn(pred, y)     # compute loss
-            loss.backward()     # compute gradient of loss with respect to parameters
-            self.optimizer.step()    # update parameters
-            self.metrics.update(pred, y)
-            
-            cumulative_loss += loss.item() * len(X)
-            processed_samples += len(X)
-            if self.log_interval and batch_idx % self.log_interval == 0:
-                logger.info(f"loss: {loss.item():>7f} [{processed_samples}/{len(dataloader.dataset)}]")
+            batch_loss = self._train_batch((X, y))
 
-        logger.info(f"train avg loss: {cumulative_loss/processed_samples:>7f}") 
+            if log_interval and batch_idx % log_interval == 0:
+                logger.info(f"loss: {batch_loss:>7f} [{self.processed_samples}/{len(dataloader.dataset)}]")
 
-        self.train_results = self.metrics.compute()
-        return self
+        epoch_results = self._epoch_results()
+        loss = epoch_results.get('loss')
+        metrics = epoch_results.get('metrics')
+        logger.info(f"train avg loss: {loss:>7f}") 
+        return metrics
 
 
     def evaluate(self, data: TorchData):
@@ -139,8 +134,6 @@ class PytorchWrapper(ModelWrapper):
 # TODO Currently assuming model returning logits and using SIGMOID/SOFTMAX
 
 class PytorchBinaryClassifierWrapper(PytorchWrapper):
-    def __init__(self, model, optimizer, loss_fn, device, metrics, epochs, batch_size, log_interval=None):
-        super().__init__(model, optimizer, loss_fn, device, metrics, epochs,  batch_size, log_interval)
 
     def predict_proba(self, data: TorchData):
         y_logits = super().predict(data)
@@ -152,8 +145,6 @@ class PytorchBinaryClassifierWrapper(PytorchWrapper):
 
 
 class PytorchMulticlasClassifierWrapper(PytorchWrapper):
-    def __init__(self, model, optimizer, loss_fn, device, metrics, epochs, batch_size, log_interval=None):
-        super().__init__(model, optimizer, loss_fn, device, metrics, epochs, batch_size, log_interval)
     
     def predict_proba(self, data: TorchData):
         y_logits = super().predict(data)

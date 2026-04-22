@@ -1,6 +1,7 @@
 import numpy as np
 import json
 from sklearn.datasets import make_classification
+from datetime import datetime
 
 import torch
 from torch import optim
@@ -11,11 +12,15 @@ from torchmetrics.classification import Precision, Recall, F1Score, Accuracy, AU
 
 from ml_fight.anomaly.oop.wrappers.data import TorchData
 from ml_fight.anomaly.oop.wrappers.pytorch_wrapper import PytorchBinaryClassifierWrapper
-
 from ml_fight.anomaly.oop.models.nn_models import TinyBinaryClassifier
 from ml_fight.anomaly.oop.splitters import LOSOSplitter
 from ml_fight.anomaly.oop.training.experiment import Experiment
 from ml_fight.anomaly.oop.utils import get_device
+from ml_fight.anomaly.oop.experiment_logger import WandBLogger
+from ml_fight.anomaly.oop.log_config import NNLogConfig
+
+from dotenv import load_dotenv
+load_dotenv()
 
 # TODO check it !!!
 def _json_default(o):
@@ -26,7 +31,16 @@ def _json_default(o):
 
 
 #################################################################
-# Data and splitter
+# Exp names
+#################################################################
+
+now = datetime.now().strftime("%Y%m%d-%H%M")
+experiment_name=f"exp"
+run_name=f"run_{now}"
+
+
+#################################################################
+# Data and splitter and logger
 #################################################################
 
 X, y = make_classification(
@@ -38,6 +52,8 @@ subjects = np.random.randint(1, 11, size=5000)
 
 splitter = LOSOSplitter()
 
+logger = WandBLogger()
+log_config = NNLogConfig(log_interval=1000)
 
 #################################################################
 # Pytorch training
@@ -66,13 +82,24 @@ model_wrapper = PytorchBinaryClassifierWrapper(
     loss_fn = nn.BCEWithLogitsLoss(),
     device = get_device(),
     metrics = metrics,
-    epochs = 2,
+    epochs = 3,
     batch_size = 64,
 )
 
-exp = Experiment(data=data, splitter=splitter, model_wrapper=model_wrapper)
+print("test fit method")
+metrics = model_wrapper.fit(data)
+print(metrics)
+
+print('exp')
+exp = Experiment(
+    experiment_name=experiment_name,
+    run_name=run_name,
+    data=data,
+    splitter=splitter,
+    model_wrapper=model_wrapper,
+    logger=logger,
+    log_config=log_config)
 results = exp.run()
 
 with open("torch_training_results.json", "w") as f:
     json.dump(results, f, indent=2, default=_json_default)
-

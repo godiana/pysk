@@ -10,7 +10,11 @@ class SklearnWrapper(ModelWrapper):
         super().__init__(model)
         self.metrics = metrics
         self.epochs = 1
-        self.train_results = None
+
+        # TODO this is only for logger testing purposes, change it , add model hyperparameters
+        self.config = {
+            "model": self.model.__class__.__name__,
+            }
 
     def predict(self, data: ArrayData):
         return self.model.predict(data.X)
@@ -20,10 +24,8 @@ class SklearnWrapper(ModelWrapper):
 
     def fit(self, data: ArrayData):
         self.model.fit(data.X, data.y)
-        self.train_results = self.evaluate(data)
         return self
 
-# TODO what if i want another threshold than 0.5 in evaluate method?
 
 class SklearnClassifierWrapper(SklearnWrapper):
     def predict_proba(self, data: ArrayData):
