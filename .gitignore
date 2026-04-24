@@ -5,6 +5,7 @@ runs/
 anomaly-datasets/
 results/
 tutorials/
+wandb/
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
