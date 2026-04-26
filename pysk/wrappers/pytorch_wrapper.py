@@ -36,6 +36,21 @@ class PytorchWrapper(ModelWrapper):
         self.model.to(self.device)
         self.metrics.to(self.device)
 
+    def __repr__(self) -> str:
+        return (
+            f"{self.__class__.__name__}("
+            f"model={repr(self.model)}, "
+            f"optimizer={self.optimizer.__class__.__name__}, "
+            f"loss_fn={self.loss_fn.__class__.__name__}, "
+            f"device={self.device}, "
+            f"epochs={self.epochs}, "
+            f"batch_size={self.batch_size}"
+            f")"
+        )
+
+    def __str__(self) -> str:
+        return self.__repr__()
+
     def _before_epoch(self):
         # at the beginning of each epoch
         # 1. set the module in training mode
@@ -62,6 +77,8 @@ class PytorchWrapper(ModelWrapper):
         self.processed_samples += len(X)
 
         return batch_loss
+    
+
 
 
     def _epoch_results(self):

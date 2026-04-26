@@ -1,7 +1,5 @@
 
 from abc import abstractmethod
-from logzero import logger
-
 from torch.utils.data import DataLoader
 
 from ml_fight.anomaly.oop.splitters import Splitter
@@ -22,6 +20,12 @@ class Trainer:
     @abstractmethod
     def _train_eval_fold(self, train_data:Data, test_data:Data, fold: int):
         pass
+
+    def log(self, train_data:Data, test_data:Data) -> tuple:
+        train_results = self.model_wrapper.evaluate(train_data)
+        test_results = self.model_wrapper.evaluate(test_data)
+        self.logger.log_metrics({"train": train_results, "test": test_results})
+            
 
     # TODO co jak mam jeden fold?
     def run(self, data: Data, experiment_name: str, run_name: str | None):
@@ -74,7 +78,8 @@ class SKlearnTrainer(Trainer):
     
     def _train_eval_fold(self, train_data:ArrayData, test_data:ArrayData, fold: int):
         results = []
-
+        # TODO make refactor
+        #train_results, test_results = self.log(train_data, test_data)
         self.model_wrapper.fit(train_data)
         train_results = self.model_wrapper.evaluate(train_data)
         test_results = self.model_wrapper.evaluate(test_data)

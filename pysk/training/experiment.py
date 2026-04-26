@@ -8,12 +8,11 @@ from ml_fight.anomaly.oop.training.trainer import PytorchTrainer, SKlearnTrainer
 from ml_fight.anomaly.oop.log_config import LogConfig
 
 
-# TODO finish factory, make splitter, model wrapper using factory
+
 # TODO use new configs for logging
 # TODO ogarnij step w logowaniu :)
 # TODO type annotation
 # TODO change this lib name
-
 
 
 class Experiment:
@@ -24,7 +23,7 @@ class Experiment:
         data: Data,
         splitter: Splitter,
         model_wrapper: ModelWrapper,
-        logger: ExperimentLogger | None = None,
+        logger: ExperimentLogger,
         log_config: LogConfig | None = None,
     ) -> None:
         self.experiment_name = experiment_name

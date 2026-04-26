@@ -10,7 +10,7 @@ import imblearn.pipeline
 
 from ml_fight.anomaly.oop.wrappers.data import ArrayData
 from ml_fight.anomaly.oop.wrappers.sklearn_wrapper import SklearnClassifierWrapper
-from ml_fight.anomaly.oop.metrics import SKMetricsCollection, BinaryClassificationMetric
+from ml_fight.anomaly.oop.metrics import MetricsCollectionSK, BinaryClassificationMetricSK
 from ml_fight.anomaly.oop.splitters import LOSOSplitter
 from ml_fight.anomaly.oop.training.experiment import Experiment
 
@@ -36,12 +36,12 @@ splitter = LOSOSplitter()
 
 data = ArrayData(X=X, y=y, subjects=subjects)
 
-metrics = SKMetricsCollection([
-    BinaryClassificationMetric(accuracy_score),
-    BinaryClassificationMetric(precision_score),
-    BinaryClassificationMetric(recall_score),
-    BinaryClassificationMetric(f1_score),
-    BinaryClassificationMetric(roc_auc_score),
+metrics = MetricsCollectionSK([
+    BinaryClassificationMetricSK(accuracy_score),
+    BinaryClassificationMetricSK(precision_score),
+    BinaryClassificationMetricSK(recall_score),
+    BinaryClassificationMetricSK(f1_score),
+    BinaryClassificationMetricSK(roc_auc_score),
 ])
 
 pipe = imblearn.pipeline.Pipeline([

@@ -2,11 +2,11 @@ from sklearn.base import BaseEstimator
 
 from ml_fight.anomaly.oop.wrappers.data import ArrayData
 from ml_fight.anomaly.oop.wrappers.model_wrapper import ModelWrapper
-from ml_fight.anomaly.oop.metrics import SKMetricsCollection
+from ml_fight.anomaly.oop.metrics import MetricsCollectionSK
 
 
 class SklearnWrapper(ModelWrapper):
-    def __init__(self, model: BaseEstimator, metrics: SKMetricsCollection):
+    def __init__(self, model: BaseEstimator, metrics: MetricsCollectionSK):
         super().__init__(model)
         self.metrics = metrics
         self.epochs = 1
@@ -15,6 +15,17 @@ class SklearnWrapper(ModelWrapper):
         self.config = {
             "model": self.model.__class__.__name__,
             }
+
+    def __repr__(self) -> str:
+        return (
+            f"{self.__class__.__name__}("
+            f"model={repr(self.model)}, "
+            f"epochs={self.epochs}"
+            f")"
+        )
+
+    def __str__(self) -> str:
+        return self.__repr__()
 
     def predict(self, data: ArrayData):
         return self.model.predict(data.X)
