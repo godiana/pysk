@@ -11,7 +11,7 @@ from ml_fight.anomaly.oop.experiment_logger import ExperimentLogger
 # TODO INIT FOR CHILD CLASSES TO DEFINE MODEL_WRAPPER TYPE
 
 class Trainer:
-    def __init__(self, splitter: Splitter, model_wrapper: ModelWrapper, logger: ExperimentLogger, log_config: LogConfig) -> None:
+    def __init__(self, splitter: Splitter, model_wrapper: ModelWrapper, logger: ExperimentLogger, log_config: LogConfig | None = None) -> None:
         self.splitter = splitter
         self.model_wrapper = model_wrapper
         self.logger = logger # TODO maybe not None as default
@@ -57,7 +57,7 @@ class PytorchTrainer(Trainer):
                 batch_loss = self.model_wrapper._train_batch(batch)
 
                 # TODO logging   - what about step?
-                if self.log_config.log_interval and batch_idx % self.log_config.log_interval == 0: 
+                if self.log_config and self.log_config.log_interval and batch_idx % self.log_config.log_interval == 0: 
                     self.logger.log_metrics({"batch_loss":batch_loss})
                 
             train_results = self.model_wrapper._epoch_results()

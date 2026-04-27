@@ -18,14 +18,19 @@ def instantiate_from_config(config: dict):
     return cls(**config.get("params", {}))
 
 
-class ModelWrapperFactory(ABC):
+class BaseFactory(ABC):
+    @abstractmethod
+    def build(self, config: dict):
+        pass
+
+
+class ModelWrapperFactory(BaseFactory):
     def build_model(self, config: dict):
-        cfg = config.get("model")
-        return instantiate_from_config(cfg)
+        return instantiate_from_config(config["model"])
 
     def build_metrics(self, config: dict):
         # torch metrics collection
-        cfg = config.get("metrics", [])
+        cfg = config["metrics"]
         metric_objs = []
         for metric_cfg in cfg:
             metric_obj = instantiate_from_config(metric_cfg)

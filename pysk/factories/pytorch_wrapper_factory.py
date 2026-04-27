@@ -5,7 +5,7 @@ from ml_fight.anomaly.oop.factories.base_factory import ModelWrapperFactory, ins
 from ml_fight.anomaly.oop.wrappers.pytorch_wrapper import PytorchWrapper
 
 
-# TODO what about not existing keys in dict?
+# TODO example config
 
 class PytorchWrapperFactory(ModelWrapperFactory):
 
@@ -20,8 +20,7 @@ class PytorchWrapperFactory(ModelWrapperFactory):
         return optimizer_cls(model.parameters(), **params)
 
     def build_loss_fn(self, config: dict):
-        cfg = config.get("loss_fn")
-        return instantiate_from_config(cfg)
+        return instantiate_from_config(config["loss_fn"])
 
     def build(self, config: dict):
         model = self.build_model(config=config)
@@ -29,8 +28,8 @@ class PytorchWrapperFactory(ModelWrapperFactory):
         optimizer = self.build_optimizer(model=model, config=config)
         metrics = self.build_metrics(config=config)
         device = config.get("device", "cpu")
-        epochs = config.get("epochs", 1)
-        batch_size = config.get("batch_size", 1)
+        epochs = config["epochs"]
+        batch_size = config["batch_size"]
 
         model_wrapper = PytorchWrapper(
             model = model,
@@ -48,10 +47,6 @@ class PytorchWrapperFactory(ModelWrapperFactory):
 ##############################################################################
 
 cfg = {
-    # TODO wrapper path
-    #"wrapper": {"target": "pytorch_wrapper"},
-    "wrapper": {"target": "ml_fight.anomaly.oop.wrappers.pytorch_wrapper.PytorchWrapper"},
-    # TODO TinyModel path
     "model": {"target": "ml_fight.anomaly.oop.models.nn_models.TinyModel", "params": {"input_dim": 1}},
     "optimizer": {"target": "torch.optim.Adam", "params": {"lr": 1e-3, "weight_decay": 1e-4}},
     "epochs": 2,
@@ -64,16 +59,12 @@ cfg = {
     ],
 }
 
-
-
 from ml_fight.anomaly.oop.models.nn_models import TinyModel
 
 f = PytorchWrapperFactory()
-
 res = f.build_metrics(cfg)
 res = f.build_optimizer(TinyModel(1),cfg)
 res = f.build_loss_fn(cfg)
 res = f.build_model(cfg)
-
 res = f.build(cfg)
 print(res)

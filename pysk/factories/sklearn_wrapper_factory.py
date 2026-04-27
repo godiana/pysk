@@ -2,21 +2,20 @@ from ml_fight.anomaly.oop.factories.base_factory import ModelWrapperFactory, ins
 from ml_fight.anomaly.oop.metrics import MetricsCollectionSK
 from ml_fight.anomaly.oop.wrappers.sklearn_wrapper import SklearnWrapper
 
-
-# TODO what about not existing keys in dict?
+# TODO example config
 
 
 class SklearnWrapperFactory(ModelWrapperFactory):
 
     def build_model(self, config: dict):
-        model_cfg = config.get("model")
+        model_cfg = config["model"]
 
         # build pipeline if steps exist
         steps_cfg = model_cfg.get("steps")
         if steps_cfg:
             steps = []
             for step_cfg in steps_cfg:
-                name = step_cfg.get("name")
+                name = step_cfg["name"]
                 step_obj = instantiate_from_config(step_cfg)
                 steps.append((name, step_obj))
             pipe_cls = import_class(model_cfg["target"])
@@ -41,8 +40,6 @@ class SklearnWrapperFactory(ModelWrapperFactory):
 ##############################################################################
 
 cfg = {
-    # TODO wrapper path
-    "wrapper": {"target": "ml_fight.anomaly.oop.wrappers.sklearn_wrapper.SklearnWrapper"},
     "model": {
         "target": "imblearn.pipeline.Pipeline",
         "params": { "verbose": True },
@@ -64,7 +61,6 @@ cfg = {
         ]
     },
     "metrics": [
-        # TODO metrics paths
         {"target": "ml_fight.anomaly.oop.metrics.BinaryPrecisionSK", "params": {"threshold": 0.3}},
         {"target": "ml_fight.anomaly.oop.metrics.BinaryRecallSK"},
     ],
@@ -75,7 +71,6 @@ cfg = {
 
 f = SklearnWrapperFactory()
 f.build_metrics(cfg)
-model = f.build_model(cfg)
-print(model)
+f.build_model(cfg)
 wrapper = f.build(cfg)
 print(wrapper)

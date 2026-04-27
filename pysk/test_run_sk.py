@@ -1,5 +1,6 @@
 import numpy as np
 import json
+from datetime import datetime
 
 from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, roc_auc_score, roc_curve
 from sklearn.datasets import make_classification
@@ -13,7 +14,10 @@ from ml_fight.anomaly.oop.wrappers.sklearn_wrapper import SklearnClassifierWrapp
 from ml_fight.anomaly.oop.metrics import MetricsCollectionSK, BinaryClassificationMetricSK
 from ml_fight.anomaly.oop.splitters import LOSOSplitter
 from ml_fight.anomaly.oop.training.experiment import Experiment
+from ml_fight.anomaly.oop.experiment_logger import WandBLogger
 
+from dotenv import load_dotenv
+load_dotenv()
 
 #################################################################
 # Data and splitter
@@ -28,11 +32,16 @@ subjects = np.random.randint(1, 11, size=5000)
 
 splitter = LOSOSplitter()
 
+logger = WandBLogger()
+
 
 
 #################################################################
 # Sklearn training
 #################################################################
+now = datetime.now().strftime("%Y%m%d-%H%M")
+experiment_name=f"exp_sk_pipeline"
+run_name=f"run_{now}"
 
 data = ArrayData(X=X, y=y, subjects=subjects)
 
@@ -52,11 +61,16 @@ pipe = imblearn.pipeline.Pipeline([
 
 model_wrapper = SklearnClassifierWrapper(model=pipe, metrics=metrics)
 
-exp = Experiment(data=data, splitter=splitter, model_wrapper=model_wrapper)
+exp = Experiment(
+    experiment_name=experiment_name,
+    run_name=run_name,
+    data=data,
+    splitter=splitter,
+    model_wrapper=model_wrapper,
+    logger=logger)
 results = exp.run()
 
 with open("sklearn_training_results.json", "w") as f:
     json.dump(results, f, indent=2)
 
-# TODO average results
 
