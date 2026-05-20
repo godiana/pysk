@@ -1,3 +1,8 @@
+# cd oop
+# poetry run python test_run_sk.py
+
+
+from ml_fight.anomaly.oop.training.trainer import SKlearnTrainer
 import numpy as np
 import json
 from datetime import datetime
@@ -61,13 +66,19 @@ pipe = imblearn.pipeline.Pipeline([
 
 model_wrapper = SklearnClassifierWrapper(model=pipe, metrics=metrics)
 
+trainer = SKlearnTrainer(
+    splitter=splitter,
+    model_wrapper=model_wrapper,
+    logger=logger,
+)
+
 exp = Experiment(
     experiment_name=experiment_name,
     run_name=run_name,
     data=data,
-    splitter=splitter,
-    model_wrapper=model_wrapper,
-    logger=logger)
+    trainer=trainer
+ )
+        
 results = exp.run()
 
 with open("sklearn_training_results.json", "w") as f:

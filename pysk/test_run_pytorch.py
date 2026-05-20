@@ -1,3 +1,4 @@
+from ml_fight.anomaly.oop.training.trainer import PytorchTrainer
 import numpy as np
 import json
 from sklearn.datasets import make_classification
@@ -86,19 +87,21 @@ model_wrapper = PytorchBinaryClassifierWrapper(
     batch_size = 64,
 )
 
-print("test fit method")
 metrics = model_wrapper.fit(data)
-print(metrics)
 
-print('exp')
+
+trainer = PytorchTrainer(
+    splitter=splitter,
+    model_wrapper=model_wrapper,
+    logger=logger,
+    log_config=log_config
+)
+
 exp = Experiment(
     experiment_name=experiment_name,
     run_name=run_name,
     data=data,
-    splitter=splitter,
-    model_wrapper=model_wrapper,
-    logger=logger,
-    log_config=log_config)
+    trainer=trainer)
 results = exp.run()
 
 with open("torch_training_results.json", "w") as f:

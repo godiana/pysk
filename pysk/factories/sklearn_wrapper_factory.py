@@ -1,9 +1,13 @@
 from ml_fight.anomaly.oop.factories.base_factory import ModelWrapperFactory, instantiate_from_config, import_class
 from ml_fight.anomaly.oop.metrics import MetricsCollectionSK
-from ml_fight.anomaly.oop.wrappers.sklearn_wrapper import SklearnWrapper
+from ml_fight.anomaly.oop.wrappers.sklearn_wrapper import SklearnClassifierWrapper, SkRegressorWrapper
 
 # TODO example config
 
+SKLEARN_WRAPPERS = {
+  "classification": SklearnClassifierWrapper,
+  "regression": SkRegressorWrapper,
+}
 
 class SklearnWrapperFactory(ModelWrapperFactory):
 
@@ -32,7 +36,12 @@ class SklearnWrapperFactory(ModelWrapperFactory):
     def build(self, config:dict):
         model = self.build_model(config=config)
         metrics = self.build_metrics(config=config)
-        return SklearnWrapper(model=model, metrics=metrics)
+
+        task = config["task"]
+        if task not in SKLEARN_WRAPPERS:
+            raise ValueError(f"Unknown task {task!r}, expected task from {SKLEARN_WRAPPERS}")
+        wrapper_cls = SKLEARN_WRAPPERS[task]
+        return wrapper_cls(model=model, metrics=metrics)
 
 
 #############################################################################
@@ -40,6 +49,8 @@ class SklearnWrapperFactory(ModelWrapperFactory):
 ##############################################################################
 
 cfg = {
+    "lib": "sklearn",
+    "task": "classification",
     "model": {
         "target": "imblearn.pipeline.Pipeline",
         "params": { "verbose": True },
