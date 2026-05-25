@@ -12,9 +12,16 @@ class SklearnWrapper(ModelWrapper):
         self.epochs = 1
 
         # TODO this is only for logger testing purposes, change it , add model hyperparameters
+        '''
         self.config = {
             "model": self.model.__class__.__name__,
             }
+        '''
+
+    def to_dict(self) -> dict:
+        return {
+            "model": repr(self.model)
+        }
 
     def __repr__(self) -> str:
         return (

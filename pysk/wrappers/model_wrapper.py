@@ -23,3 +23,7 @@ class ModelWrapper(ABC):
     @abstractmethod
     def evaluate(self, data: Data):
         pass
+
+    @abstractmethod
+    def to_dict(self) -> dict:
+        pass

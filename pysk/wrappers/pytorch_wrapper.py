@@ -19,6 +19,7 @@ class PytorchWrapper(ModelWrapper):
         self.batch_size = batch_size
 
         # TODO this is only for logger testing purposes, change it , add model hyperparameters
+        '''
         self.config = {
             "model": self.model.__class__.__name__,
             "epochs": self.epochs,
@@ -27,6 +28,7 @@ class PytorchWrapper(ModelWrapper):
             "loss_fn": self.loss_fn.__class__.__name__,
             "lr": self.optimizer.param_groups[0]["lr"],
             }
+        '''
 
         # For tracking loss during training
         self.cumulative_loss = 0
@@ -35,6 +37,17 @@ class PytorchWrapper(ModelWrapper):
         # move to device
         self.model.to(self.device)
         self.metrics.to(self.device)
+
+    def to_dict(self) -> dict:
+        return {
+            "model": self.model.__class__.__name__,
+            "optimizer": self.optimizer.__class__.__name__,
+            "loss_fn": self.loss_fn.__class__.__name__,
+            "epochs": self.epochs,
+            "batch_size": self.batch_size,
+            "device": self.device,
+            "lr": self.optimizer.param_groups[0]["lr"], # TODO do i need any other optimizer params?
+        }
 
     def __repr__(self) -> str:
         return (
@@ -60,7 +73,6 @@ class PytorchWrapper(ModelWrapper):
         self.cumulative_loss = 0
         self.processed_samples = 0
     
-
     def _train_batch(self, batch):
         X, y = batch
         X, y = X.to(self.device), y.to(self.device)
@@ -77,9 +89,6 @@ class PytorchWrapper(ModelWrapper):
         self.processed_samples += len(X)
 
         return batch_loss
-    
-
-
 
     def _epoch_results(self):
         loss = self.cumulative_loss/self.processed_samples
@@ -109,7 +118,7 @@ class PytorchWrapper(ModelWrapper):
         return metrics
 
 
-    def evaluate(self, data: TorchData):
+    def evaluate(self, data: TorchData): # TODO batch_size as input
         dataloader = DataLoader(
             data.dataset, batch_size=self.batch_size, shuffle=False
         )
@@ -145,7 +154,8 @@ class PytorchWrapper(ModelWrapper):
                 output = self.model(X) # shape: batch_size x model_output_shape
                 outputs.append(output.cpu())
         return torch.cat(outputs, dim=0)
-        
+
+
 
 # TODO should I use .squeeze() in wrapper or make sure data coming in will be of shape (x,1) ?
 # TODO Currently assuming model returning logits and using SIGMOID/SOFTMAX
