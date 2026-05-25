@@ -15,7 +15,7 @@ class Experiment:
         trainer: Trainer
     ) -> None:
         self.experiment_name = experiment_name
-        self.run_name = run_name or f"run_{datetime.datetime.now().strftime("%Y%m%d_%H%M%S")}"
+        self.run_name = run_name or f"run_{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}"
         self.data = data
         self.trainer = trainer
    

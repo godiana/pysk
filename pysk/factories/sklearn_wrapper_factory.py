@@ -2,14 +2,47 @@ from pysk.factories.base_factory import ModelWrapperFactory, instantiate_from_co
 from pysk.metrics import MetricsCollectionSK
 from pysk.wrappers.sklearn_wrapper import SklearnClassifierWrapper, SkRegressorWrapper
 
-# TODO example config
 
 SKLEARN_WRAPPERS = {
-  "classification": SklearnClassifierWrapper,
-  "regression": SkRegressorWrapper,
+    "classification": SklearnClassifierWrapper,
+    "regression": SkRegressorWrapper,
 }
 
+
 class SklearnWrapperFactory(ModelWrapperFactory):
+    """Factory that builds an sklearn-compatible wrapper from a config dict.
+
+    The ``task`` key selects which wrapper class to instantiate (see
+    :data:`SKLEARN_WRAPPERS`). The ``model`` block may either point at a
+    plain estimator or describe a pipeline via a ``steps`` list.
+
+    Example:
+        cfg = {
+            "lib": "sklearn",
+            "task": "classification",
+            "model": {
+                "target": "imblearn.pipeline.Pipeline",
+                "params": {"verbose": True},
+                "steps": [
+                    {"name": "scaler",
+                     "target": "sklearn.preprocessing.StandardScaler"},
+                    {"name": "sampler",
+                     "target": "imblearn.over_sampling.RandomOverSampler",
+                     "params": {"random_state": 42}},
+                    {"name": "model",
+                     "target": "sklearn.ensemble.RandomForestClassifier",
+                     "params": {"n_estimators": 200}},
+                ],
+            },
+            "metrics": [
+                {"target": "pysk.metrics.BinaryPrecisionSK",
+                 "params": {"threshold": 0.3}},
+                {"target": "pysk.metrics.BinaryRecallSK"},
+            ],
+        }
+
+        wrapper = SklearnWrapperFactory().build(cfg)
+    """
 
     def build_model(self, config: dict):
         model_cfg = config["model"]
@@ -33,55 +66,14 @@ class SklearnWrapperFactory(ModelWrapperFactory):
         metric_objs = super().build_metrics(config)
         return MetricsCollectionSK(metric_objs)
 
-    def build(self, config:dict):
+    def build(self, config: dict):
         model = self.build_model(config=config)
         metrics = self.build_metrics(config=config)
 
         task = config["task"]
         if task not in SKLEARN_WRAPPERS:
-            raise ValueError(f"Unknown task {task!r}, expected task from {SKLEARN_WRAPPERS}")
+            raise ValueError(
+                f"Unknown task {task!r}, expected one of {sorted(SKLEARN_WRAPPERS)}"
+            )
         wrapper_cls = SKLEARN_WRAPPERS[task]
         return wrapper_cls(model=model, metrics=metrics)
-
-
-#############################################################################
-# RUN SKLEARN WRAPPER
-##############################################################################
-
-cfg = {
-    "lib": "sklearn",
-    "task": "classification",
-    "model": {
-        "target": "imblearn.pipeline.Pipeline",
-        "params": { "verbose": True },
-        "steps": [
-            {
-                "name": "scaler",
-                "target": "sklearn.preprocessing.StandardScaler"
-            },
-            {
-                "name": "sampler",
-                "target": "imblearn.over_sampling.RandomOverSampler",
-                "params": { "random_state": 42 }
-            },
-            {
-                "name": "model",
-                "target": "sklearn.ensemble.RandomForestClassifier",
-                "params": { "n_estimators": 200 }
-            }
-        ]
-    },
-    "metrics": [
-        {"target": "pysk.metrics.BinaryPrecisionSK", "params": {"threshold": 0.3}},
-        {"target": "pysk.metrics.BinaryRecallSK"},
-    ],
-}
-
-
-####
-
-f = SklearnWrapperFactory()
-f.build_metrics(cfg)
-f.build_model(cfg)
-wrapper = f.build(cfg)
-print(wrapper)

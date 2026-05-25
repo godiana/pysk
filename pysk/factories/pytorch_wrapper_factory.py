@@ -4,10 +4,38 @@ import torchmetrics
 from pysk.factories.base_factory import ModelWrapperFactory, instantiate_from_config, import_class
 from pysk.wrappers.pytorch_wrapper import PytorchWrapper
 
-
-# TODO example config
-
 class PytorchWrapperFactory(ModelWrapperFactory):
+    """Factory that builds a ``PytorchWrapper`` from a config dict.
+
+    Example:
+        cfg = {
+            "model": {
+                "target": "pysk.models.nn_models.TinyModel",
+                "params": {"input_dim": 1},
+            },
+            "optimizer": {
+                "target": "torch.optim.Adam",
+                "params": {"lr": 1e-3, "weight_decay": 1e-4},
+            },
+            "loss_fn": {
+                "target": "torch.nn.CrossEntropyLoss",
+                "params": {"reduction": "mean"},
+            },
+            "epochs": 2,
+            "batch_size": 64,
+            "device": "cpu",
+            "metrics": [
+                {"target": "torchmetrics.classification.Precision",
+                 "params": {"task": "binary", "threshold": 0.3}},
+                {"target": "torchmetrics.classification.Recall",
+                 "params": {"task": "binary"}},
+                {"target": "torchmetrics.classification.Accuracy",
+                 "params": {"task": "binary"}},
+            ],
+        }
+
+        wrapper = PytorchWrapperFactory().build(cfg)
+    """
 
     def build_metrics(self, config: dict):
         metric_objs = super().build_metrics(config)
@@ -31,40 +59,12 @@ class PytorchWrapperFactory(ModelWrapperFactory):
         epochs = config["epochs"]
         batch_size = config["batch_size"]
 
-        model_wrapper = PytorchWrapper(
-            model = model,
-            optimizer = optimizer,
-            loss_fn = loss_fn,
-            device = device,
-            epochs = epochs,
-            batch_size = batch_size,
-            metrics = metrics)
-        return model_wrapper
-
-
-#############################################################################
-# RUN PYTORCH WRAPPER
-##############################################################################
-
-cfg = {
-    "model": {"target": "pysk.models.nn_models.TinyModel", "params": {"input_dim": 1}},
-    "optimizer": {"target": "torch.optim.Adam", "params": {"lr": 1e-3, "weight_decay": 1e-4}},
-    "epochs": 2,
-    "batch_size": 64,
-    "loss_fn": {"target": "torch.nn.CrossEntropyLoss", "params": {"reduction": "mean"}},
-    "metrics": [
-        {"target": "torchmetrics.classification.Precision", "params": {"task": "binary", "threshold": 0.3}},
-        {"target": "torchmetrics.classification.Recall", "params": {"task": "binary"}},
-        {"target": "torchmetrics.classification.Accuracy", "params": {"task": "binary"}},
-    ],
-}
-
-from pysk.models.nn_models import TinyModel
-
-f = PytorchWrapperFactory()
-res = f.build_metrics(cfg)
-res = f.build_optimizer(TinyModel(1),cfg)
-res = f.build_loss_fn(cfg)
-res = f.build_model(cfg)
-res = f.build(cfg)
-print(res)
+        return PytorchWrapper(
+            model=model,
+            optimizer=optimizer,
+            loss_fn=loss_fn,
+            device=device,
+            epochs=epochs,
+            batch_size=batch_size,
+            metrics=metrics,
+        )
