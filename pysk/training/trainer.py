@@ -2,11 +2,11 @@
 from abc import ABC, abstractmethod
 from torch.utils.data import DataLoader
 
-from ml_fight.anomaly.oop.splitters import Splitter
-from ml_fight.anomaly.oop.wrappers.data import ArrayData, Data, TorchData
-from ml_fight.anomaly.oop.wrappers.model_wrapper import ModelWrapper
-from ml_fight.anomaly.oop.log_config import LogConfig
-from ml_fight.anomaly.oop.experiment_logger import ExperimentLogger
+from pysk.splitters import Splitter
+from pysk.wrappers.data import ArrayData, Data, TorchData
+from pysk.wrappers.model_wrapper import ModelWrapper
+from pysk.log_config import LogConfig
+from pysk.experiment_logger import ExperimentLogger
 
 # TODO INIT FOR CHILD CLASSES TO DEFINE MODEL_WRAPPER TYPE
 

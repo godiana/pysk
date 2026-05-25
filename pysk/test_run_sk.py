@@ -2,7 +2,7 @@
 # poetry run python test_run_sk.py
 
 
-from ml_fight.anomaly.oop.training.trainer import SKlearnTrainer
+from pysk.training.trainer import SKlearnTrainer
 import numpy as np
 import json
 from datetime import datetime
@@ -14,12 +14,12 @@ from sklearn.ensemble import RandomForestClassifier
 from imblearn.over_sampling import RandomOverSampler
 import imblearn.pipeline
 
-from ml_fight.anomaly.oop.wrappers.data import ArrayData
-from ml_fight.anomaly.oop.wrappers.sklearn_wrapper import SklearnClassifierWrapper
-from ml_fight.anomaly.oop.metrics import MetricsCollectionSK, BinaryClassificationMetricSK
-from ml_fight.anomaly.oop.splitters import LOSOSplitter
-from ml_fight.anomaly.oop.training.experiment import Experiment
-from ml_fight.anomaly.oop.experiment_logger import WandBLogger
+from pysk.wrappers.data import ArrayData
+from pysk.wrappers.sklearn_wrapper import SklearnClassifierWrapper
+from pysk.metrics import MetricsCollectionSK, BinaryClassificationMetricSK
+from pysk.splitters import LOSOSplitter
+from pysk.training.experiment import Experiment
+from pysk.experiment_logger import WandBLogger
 
 from dotenv import load_dotenv
 load_dotenv()

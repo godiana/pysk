@@ -2,8 +2,8 @@ import torch
 from logzero import logger
 from torch.utils.data import DataLoader
 
-from ml_fight.anomaly.oop.wrappers.data import TorchData
-from ml_fight.anomaly.oop.wrappers.model_wrapper import ModelWrapper
+from pysk.wrappers.data import TorchData
+from pysk.wrappers.model_wrapper import ModelWrapper
 
 
 class PytorchWrapper(ModelWrapper):

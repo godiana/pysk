@@ -1,4 +1,4 @@
-from ml_fight.anomaly.oop.training.trainer import PytorchTrainer
+from pysk.training.trainer import PytorchTrainer
 import numpy as np
 import json
 from sklearn.datasets import make_classification
@@ -11,14 +11,14 @@ from torch.utils.data import TensorDataset
 from torchmetrics import MetricCollection
 from torchmetrics.classification import Precision, Recall, F1Score, Accuracy, AUROC, ROC, PrecisionRecallCurve
 
-from ml_fight.anomaly.oop.wrappers.data import TorchData
-from ml_fight.anomaly.oop.wrappers.pytorch_wrapper import PytorchBinaryClassifierWrapper
-from ml_fight.anomaly.oop.models.nn_models import TinyBinaryClassifier
-from ml_fight.anomaly.oop.splitters import LOSOSplitter
-from ml_fight.anomaly.oop.training.experiment import Experiment
-from ml_fight.anomaly.oop.utils import get_device
-from ml_fight.anomaly.oop.experiment_logger import WandBLogger
-from ml_fight.anomaly.oop.log_config import NNLogConfig
+from pysk.wrappers.data import TorchData
+from pysk.wrappers.pytorch_wrapper import PytorchBinaryClassifierWrapper
+from pysk.models.nn_models import TinyBinaryClassifier
+from pysk.splitters import LOSOSplitter
+from pysk.training.experiment import Experiment
+from pysk.utils import get_device
+from pysk.experiment_logger import WandBLogger
+from pysk.log_config import NNLogConfig
 
 from dotenv import load_dotenv
 load_dotenv()

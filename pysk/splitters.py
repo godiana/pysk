@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 import numpy as np
 from typing import Iterator
-from ml_fight.anomaly.oop.wrappers.data import Data
+from pysk.wrappers.data import Data
 
 
 class Splitter(ABC):

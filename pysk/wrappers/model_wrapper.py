@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 
-from ml_fight.anomaly.oop.wrappers.data import Data
+from pysk.wrappers.data import Data
 
 class ModelWrapper(ABC):
     def __init__(self, model):

@@ -1,8 +1,8 @@
 from sklearn.base import BaseEstimator
 
-from ml_fight.anomaly.oop.wrappers.data import ArrayData
-from ml_fight.anomaly.oop.wrappers.model_wrapper import ModelWrapper
-from ml_fight.anomaly.oop.metrics import MetricsCollectionSK
+from pysk.wrappers.data import ArrayData
+from pysk.wrappers.model_wrapper import ModelWrapper
+from pysk.metrics import MetricsCollectionSK
 
 
 class SklearnWrapper(ModelWrapper):

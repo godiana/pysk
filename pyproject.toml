@@ -1,10 +1,10 @@
 [tool.poetry]
-name = "ml-fight"
+name = "pysk"
 version = "0.1.0"
 description = ""
 authors = ["dg"]
 readme = "README.md"
-packages = [{include = "ml_fight"}]
+packages = [{include = "pysk"}]
 
 [tool.poetry.dependencies]
 python = "^3.10"

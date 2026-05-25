@@ -1,10 +1,10 @@
 from __future__ import annotations
 import datetime
 
-from ml_fight.anomaly.oop.factories.base_factory import instantiate_from_config
-from ml_fight.anomaly.oop.factories.trainer_factory import TrainerFactory
-from ml_fight.anomaly.oop.wrappers.data import Data
-from ml_fight.anomaly.oop.training.trainer import Trainer
+from pysk.factories.base_factory import instantiate_from_config
+from pysk.factories.trainer_factory import TrainerFactory
+from pysk.wrappers.data import Data
+from pysk.training.trainer import Trainer
 
 class Experiment:
     def __init__(

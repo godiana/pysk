@@ -5,8 +5,8 @@ import numpy as np
 from dotenv import load_dotenv
 from sklearn.datasets import make_classification
 
-from ml_fight.anomaly.oop.training.experiment import Experiment
-from ml_fight.anomaly.oop.wrappers.data import ArrayData
+from pysk.training.experiment import Experiment
+from pysk.wrappers.data import ArrayData
 
 
 load_dotenv()
@@ -55,10 +55,10 @@ config = {
         },
     },
     "splitter": {
-        "target": "ml_fight.anomaly.oop.splitters.LOSOSplitter",
+        "target": "pysk.splitters.LOSOSplitter",
     },
     "logger": {
-        "target": "ml_fight.anomaly.oop.experiment_logger.WandBLogger",
+        "target": "pysk.experiment_logger.WandBLogger",
     },
     "model": {
         "target": "imblearn.pipeline.Pipeline",
@@ -78,11 +78,11 @@ config = {
         ],
     },
     "metrics": [
-        {"target": "ml_fight.anomaly.oop.metrics.BinaryAccuracySK"},
-        {"target": "ml_fight.anomaly.oop.metrics.BinaryPrecisionSK"},
-        {"target": "ml_fight.anomaly.oop.metrics.BinaryRecallSK"},
-        {"target": "ml_fight.anomaly.oop.metrics.BinaryF1SK"},
-        {"target": "ml_fight.anomaly.oop.metrics.BinaryRocAucSK"},
+        {"target": "pysk.metrics.BinaryAccuracySK"},
+        {"target": "pysk.metrics.BinaryPrecisionSK"},
+        {"target": "pysk.metrics.BinaryRecallSK"},
+        {"target": "pysk.metrics.BinaryF1SK"},
+        {"target": "pysk.metrics.BinaryRocAucSK"},
     ],
 }
 

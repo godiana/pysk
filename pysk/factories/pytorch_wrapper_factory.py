@@ -1,8 +1,8 @@
 from torch import nn, optim
 import torchmetrics
 
-from ml_fight.anomaly.oop.factories.base_factory import ModelWrapperFactory, instantiate_from_config, import_class
-from ml_fight.anomaly.oop.wrappers.pytorch_wrapper import PytorchWrapper
+from pysk.factories.base_factory import ModelWrapperFactory, instantiate_from_config, import_class
+from pysk.wrappers.pytorch_wrapper import PytorchWrapper
 
 
 # TODO example config
@@ -47,7 +47,7 @@ class PytorchWrapperFactory(ModelWrapperFactory):
 ##############################################################################
 
 cfg = {
-    "model": {"target": "ml_fight.anomaly.oop.models.nn_models.TinyModel", "params": {"input_dim": 1}},
+    "model": {"target": "pysk.models.nn_models.TinyModel", "params": {"input_dim": 1}},
     "optimizer": {"target": "torch.optim.Adam", "params": {"lr": 1e-3, "weight_decay": 1e-4}},
     "epochs": 2,
     "batch_size": 64,
@@ -59,7 +59,7 @@ cfg = {
     ],
 }
 
-from ml_fight.anomaly.oop.models.nn_models import TinyModel
+from pysk.models.nn_models import TinyModel
 
 f = PytorchWrapperFactory()
 res = f.build_metrics(cfg)

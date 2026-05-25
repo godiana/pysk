@@ -1,7 +1,7 @@
-from ml_fight.anomaly.oop.factories.base_factory import BaseFactory, instantiate_from_config
-from ml_fight.anomaly.oop.training.trainer import Trainer, SKlearnTrainer, PytorchTrainer
-from ml_fight.anomaly.oop.factories.pytorch_wrapper_factory import PytorchWrapperFactory
-from ml_fight.anomaly.oop.factories.sklearn_wrapper_factory import SklearnWrapperFactory
+from pysk.factories.base_factory import BaseFactory, instantiate_from_config
+from pysk.training.trainer import Trainer, SKlearnTrainer, PytorchTrainer
+from pysk.factories.pytorch_wrapper_factory import PytorchWrapperFactory
+from pysk.factories.sklearn_wrapper_factory import SklearnWrapperFactory
 
 
 LIB_SPECS = {
